@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HarmonyMap · Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --b1:#1A4F6E; --b2:#2F6F8F; --b3:#5F8FAF; --b4:#A9C4CF; --b5:#E3EEF4;
+  --g1:#E5C07B; --g2:#CFA06A; --g3:#F5D9A8;
+  --cr:#F4F1EA; --dk:#2B2B2B; --md:#6F6F6F; --lt:#ABABAB;
+  --wh:#FFFFFF;
+  --bg:linear-gradient(135deg,#1A4F6E,#2F6F8F);
+  --gg:linear-gradient(135deg,#E5C07B,#CFA06A);
+  --gg-h:linear-gradient(90deg,#E5C07B,#CFA06A);
+  --ng:linear-gradient(160deg,#0d1f2e,#1a3d5a);
+  --sh-b:0 4px 20px rgba(26,79,110,.18);
+  --sh-g:0 4px 20px rgba(229,192,123,.40);
+  --sh-s:0 2px 12px rgba(26,79,110,.10);
+  --r1:10px;--r2:16px;--r3:22px;--rf:999px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#08141e;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:'Nunito',sans-serif;overflow:hidden;}
+
+/* ── OUTER WRAPPER ── */
+.outer{position:relative;width:390px;margin:0 auto;}
+.phone{
+  width:390px;height:844px;background:var(--cr);border-radius:52px;
+  overflow:hidden;position:relative;
+  box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:34px;background:#08141e;border-radius:0 0 24px 24px;z-index:200;display:flex;align-items:center;justify-content:center;gap:8px;}
+.nc-spk{width:52px;height:4px;background:#141e28;border-radius:2px;}
+.nc-cam{width:11px;height:11px;background:#141e28;border-radius:50%;border:1.5px solid rgba(255,255,255,.07);}
+
+/* ── SCREEN SYSTEM ── */
+.screen{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  background:var(--cr);
+  transform:translateX(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);
+  will-change:transform;scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none;}
+.screen.active{transform:translateX(0);}
+.screen.prev{transform:translateX(-30%);}
+
+/* ── STATUS BAR ── */
+.sb{height:44px;padding:14px 20px 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.sb.dark{background:transparent;}
+.sb.light{background:var(--cr);}
+.sb.blue{background:var(--b1);}
+.sb-t{font-size:13px;font-weight:800;letter-spacing:-.2px;}
+.sb-t.wh{color:#fff;}.sb-t.dk{color:var(--dk);}
+.sb-ic{font-size:10px;display:flex;gap:4px;align-items:center;}
+.sb-ic.wh{color:rgba(255,255,255,.7);}.sb-ic.dk{color:var(--md);}
+
+/* ── TYPOGRAPHY ── */
+.hd1{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;line-height:1.1;}
+.hd2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1.15;}
+.hd3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;line-height:1.2;}
+.hd4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;}
+.hd5{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;}
+.it{font-style:italic;}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;transition:transform .12s,opacity .12s;active:scale(.97);}
+.btn:active{transform:scale(.96);}
+.btn-gold{background:var(--gg);color:var(--dk);border-radius:var(--r1);box-shadow:var(--sh-g);}
+.btn-blue{background:var(--bg);color:#fff;border-radius:var(--r1);box-shadow:var(--sh-b);}
+.btn-out{background:transparent;border:1.5px solid var(--b2);color:var(--b2);border-radius:var(--r1);}
+.btn-ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:var(--r1);}
+.btn-round{border-radius:50%;}
+.btn-pill{border-radius:var(--rf);}
+.btn-full{width:100%;height:52px;font-size:15px;}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:var(--r2);box-shadow:var(--sh-s);overflow:hidden;}
+.card-sm{background:#fff;border-radius:var(--r1);box-shadow:var(--sh-s);}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:sticky;bottom:0;left:0;right:0;background:#fff;border-top:1px solid rgba(26,79,110,.08);display:flex;padding:8px 0 20px;z-index:150;box-shadow:0 -4px 20px rgba(26,79,110,.08);}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:transform .1s;}
+.bn-item:active{transform:scale(.9);}
+.bn-ico{font-size:21px;line-height:1;}
+.bn-lbl{font-size:9px;font-weight:800;color:var(--lt);letter-spacing:.3px;text-transform:uppercase;}
+.bn-item.on .bn-lbl{color:var(--b1);}
+.bn-dot{width:4px;height:4px;background:var(--b1);border-radius:50%;}
+/* scan center FAB */
+.bn-fab{width:52px;height:52px;background:var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:var(--sh-b);cursor:pointer;font-size:24px;transition:transform .12s;}
+.bn-fab:active{transform:scale(.92);}
+
+/* ── BACK BTN ── */
+.back{position:absolute;top:52px;left:14px;z-index:120;width:36px;height:36px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:#fff;font-size:20px;transition:transform .12s;}
+.back:active{transform:scale(.9);}
+.back.dk{background:rgba(26,79,110,.10);color:var(--b1);}
+
+/* ── TAGS ── */
+.tag{background:rgba(47,111,143,.08);border:1px solid rgba(47,111,143,.16);border-radius:var(--rf);padding:3px 10px;font-size:10px;font-weight:700;color:var(--b1);}
+.tag-gold{background:rgba(229,192,123,.14);border-color:rgba(229,192,123,.35);color:#8a5d0a;}
+.tag-red{background:rgba(220,50,50,.08);border-color:rgba(220,50,50,.2);color:#b83232;}
+
+/* ── UTILS ── */
+.flex{display:flex;}.flex-c{display:flex;flex-direction:column;}.gap4{gap:4px;}.gap8{gap:8px;}.gap12{gap:12px;}.gap16{gap:16px;}
+.ai-c{align-items:center;}.ai-e{align-items:flex-end;}.jc-sb{justify-content:space-between;}.jc-c{justify-content:center;}
+.p16{padding:16px;}.p20{padding:20px;}.px20{padding:0 20px;}.pb20{padding-bottom:20px;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}
+.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb16{margin-bottom:16px;}
+.f1{flex:1;}.w100{width:100%;}
+.ov-h{overflow:hidden;}.text-c{text-align:center;}.text-r{text-align:right;}
+.scroll-h{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;}
+.scroll-h::-webkit-scrollbar{display:none;}
+.shrink-0{flex-shrink:0;}
+.rounded{border-radius:var(--r3);}
+.divider{height:1px;background:rgba(0,0,0,.07);margin:0 20px;}
+
+/* ════════════════════ SPLASH ════════════════════ */
+#s-splash{background:var(--bg);}
+.spl-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(229,192,123,.16) 0%,transparent 65%);}
+.spl-pat{position:absolute;inset:0;opacity:.04;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,1) 0,rgba(255,255,255,1) 1px,transparent 0,transparent 50%);background-size:20px 20px;}
+.spl-body{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:0 40px;}
+.spl-lotus{width:106px;height:106px;margin-bottom:28px;filter:drop-shadow(0 8px 24px rgba(229,192,123,.6));animation:lotusIn .8s ease both;}
+@keyframes lotusIn{from{transform:scale(.7) rotate(-15deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.spl-title{color:#fff;letter-spacing:3px;text-align:center;animation:fadeUp .7s .3s both;}
+.spl-title span{color:var(--g1);}
+.spl-sub{font-size:11px;color:rgba(255,255,255,.5);letter-spacing:3px;text-transform:uppercase;margin:10px 0 48px;animation:fadeUp .7s .5s both;}
+.spl-tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:rgba(255,255,255,.65);text-align:center;line-height:1.7;animation:fadeUp .7s .7s both;}
+.spl-loader{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);width:130px;height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;}
+.spl-fill{height:100%;background:var(--gg-h);border-radius:2px;animation:sLoad 2.2s ease-in-out forwards;}
+@keyframes sLoad{0%{width:0%}60%{width:75%}100%{width:100%}}
+.spl-tap{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.4);letter-spacing:1.5px;animation:blink 1.5s .8s infinite;}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:.8}}
+@keyframes fadeUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ════════════════════ LOGIN ════════════════════ */
+#s-login{background:var(--cr);}
+.lg-top{height:260px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.lg-ring{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.07);}
+.lg-r1{width:280px;height:280px;top:-100px;right:-90px;}
+.lg-r2{width:170px;height:170px;top:-40px;right:-30px;}
+.lg-r3{width:200px;height:200px;bottom:-80px;left:-70px;}
+.lg-top::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:3px;background:var(--gg-h);border-radius:2px;}
+.lg-ico{position:relative;z-index:2;margin-bottom:12px;}
+.lg-h{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:#fff;position:relative;z-index:2;}
+.lg-s{font-size:12px;color:rgba(255,255,255,.52);margin-top:4px;letter-spacing:.8px;position:relative;z-index:2;}
+.lg-body{padding:24px 22px;}
+.f-group{margin-bottom:14px;}
+.f-lbl{display:block;font-size:11px;font-weight:800;color:var(--b1);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;}
+.f-inp{width:100%;height:50px;border:1.5px solid rgba(47,111,143,.18);border-radius:var(--r1);background:#fff;padding:0 16px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--dk);outline:none;box-shadow:var(--sh-s);}
+.f-inp::placeholder{color:var(--lt);}
+.forgot{font-size:12px;color:var(--b2);text-align:right;margin-top:6px;font-weight:700;cursor:pointer;}
+.div-row{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--lt);font-size:12px;}
+.div-row::before,.div-row::after{content:'';flex:1;height:1px;background:rgba(0,0,0,.09);}
+.soc-row{display:flex;gap:10px;margin-bottom:16px;}
+.soc-btn{flex:1;height:46px;border:1.5px solid rgba(47,111,143,.15);border-radius:var(--r1);background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:var(--dk);cursor:pointer;box-shadow:var(--sh-s);}
+.lg-foot{text-align:center;font-size:13px;color:var(--md);margin-top:12px;}
+.lg-foot span{color:var(--b2);font-weight:800;cursor:pointer;}
+
+/* ════════════════════ HOME ════════════════════ */
+#s-home{background:var(--cr);}
+.h-hdr{background:var(--bg);padding:0 20px 22px;border-radius:0 0 26px 26px;position:relative;overflow:hidden;}
+.h-hdr-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 60%,rgba(229,192,123,.10) 0%,transparent 55%);}
+.h-hdr-pat{position:absolute;inset:0;opacity:.04;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,1) 0,rgba(255,255,255,1) 1px,transparent 0,transparent 50%);background-size:18px 18px;}
+.h-hdr-inner{position:relative;z-index:2;}
+.h-av{width:40px;height:40px;border-radius:50%;background:var(--gg);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--dk);box-shadow:var(--sh-g);border:2px solid rgba(255,255,255,.25);}
+.h-search{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:var(--r1);height:42px;display:flex;align-items:center;padding:0 14px;gap:10px;margin-top:14px;cursor:pointer;}
+.h-search span{font-size:13px;color:rgba(255,255,255,.5);}
+
+/* banner card */
+.h-banner{background:linear-gradient(135deg,rgba(229,192,123,.15) 0%,rgba(47,111,143,.10) 100%);border:1px solid rgba(229,192,123,.3);border-radius:var(--r2);padding:14px 16px;margin:18px 20px 0;display:flex;align-items:center;gap:12px;}
+.h-banner-ico{width:46px;height:46px;background:var(--gg);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:var(--sh-g);flex-shrink:0;}
+.h-banner-title{font-size:14px;font-weight:800;color:var(--dk);margin-bottom:2px;}
+.h-banner-sub{font-size:11px;color:var(--md);}
+
+/* sec header */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0;}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--dk);}
+.see-all{font-size:12px;color:var(--b2);font-weight:800;cursor:pointer;}
+
+/* culture scroll */
+.cult-scroll{padding:10px 20px 0;}
+.cult-chip{flex-shrink:0;background:#fff;border:1.5px solid rgba(47,111,143,.14);border-radius:var(--rf);padding:8px 16px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--dk);box-shadow:var(--sh-s);cursor:pointer;transition:all .16s;}
+.cult-chip.on{background:var(--bg);color:#fff;border-color:transparent;}
+.cult-chip:active{transform:scale(.95);}
+.cult-em{font-size:17px;}
+
+/* feature grid */
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 20px;}
+.fi{background:#fff;border-radius:var(--r1);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--sh-s);cursor:pointer;transition:transform .12s;}
+.fi:active{transform:scale(.93);}
+.fi-ico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.fi-b{background:rgba(47,111,143,.10);}
+.fi-g{background:rgba(229,192,123,.18);}
+.fi-lbl{font-size:10px;font-weight:800;color:var(--dk);text-align:center;line-height:1.2;}
+
+/* place cards */
+.pl-card{background:#fff;border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh-s);cursor:pointer;transition:transform .14s;}
+.pl-card:active{transform:scale(.98);}
+.pl-img{height:140px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:64px;}
+.pl-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,79,110,.5) 0%,transparent 50%);}
+.pl-badge{position:absolute;bottom:10px;left:10px;background:var(--gg);border-radius:var(--rf);padding:4px 10px;font-size:10px;font-weight:800;color:var(--dk);}
+.pl-body{padding:12px 14px;}
+.pl-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--dk);margin-bottom:3px;}
+.pl-loc{font-size:12px;color:var(--md);margin-bottom:8px;}
+.pl-tags{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* place cards horizontal */
+.pl-h-card{width:220px;flex-shrink:0;background:#fff;border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh-s);cursor:pointer;transition:transform .14s;}
+.pl-h-card:active{transform:scale(.97);}
+
+/* podcast preview */
+.pod-card{width:190px;flex-shrink:0;background:#fff;border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh-s);cursor:pointer;transition:transform .14s;}
+.pod-card:active{transform:scale(.97);}
+.pod-thumb{height:100px;display:flex;align-items:center;justify-content:center;font-size:46px;position:relative;}
+.pod-play{position:absolute;bottom:8px;right:8px;width:30px;height:30px;background:var(--gg);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-g);}
+.pod-body{padding:10px 12px 12px;}
+.pod-t{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;color:var(--dk);margin-bottom:4px;line-height:1.3;}
+.pod-m{font-size:10px;color:var(--md);}
+
+/* ════════════════════ MAP ════════════════════ */
+#s-map{background:var(--cr);}
+.map-canvas{height:480px;background:linear-gradient(160deg,#c5dde8,#a8ccda 50%,#8cbac9);position:relative;overflow:hidden;}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(47,111,143,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,143,.15) 1px,transparent 1px);background-size:30px 30px;}
+.map-status{position:absolute;top:0;left:0;right:0;height:44px;background:rgba(47,111,143,.22);display:flex;align-items:center;padding:0 16px;justify-content:space-between;backdrop-filter:blur(6px);}
+.map-fbar{position:absolute;top:52px;left:12px;right:12px;background:#fff;border-radius:var(--r1);box-shadow:0 4px 16px rgba(0,0,0,.12);padding:10px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;z-index:5;}
+.map-fbar::-webkit-scrollbar{display:none;}
+.fc{flex-shrink:0;padding:5px 12px;border-radius:var(--rf);border:1px solid rgba(47,111,143,.2);font-size:11px;font-weight:800;color:var(--dk);cursor:pointer;transition:all .15s;}
+.fc:active{transform:scale(.93);}
+.fc.on{background:var(--bg);color:#fff;border-color:transparent;}
+.map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .12s;}
+.map-pin:active{transform:scale(.9);}
+.pin-head{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.pin-head span{transform:rotate(45deg);font-size:18px;}
+.pin-lbl{background:#fff;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:800;color:var(--dk);box-shadow:var(--sh-s);margin-top:5px;white-space:nowrap;}
+.map-sheet{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:26px 26px 0 0;padding:14px 20px 14px;box-shadow:0 -4px 28px rgba(0,0,0,.10);}
+.sh-handle{width:38px;height:4px;background:rgba(0,0,0,.10);border-radius:2px;margin:0 auto 14px;}
+.pr-card{background:var(--cr);border-radius:var(--r2);padding:12px;display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;cursor:pointer;transition:transform .12s;}
+.pr-card:active{transform:scale(.98);}
+.pr-thumb{width:56px;height:56px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.pr-name{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--dk);margin-bottom:2px;}
+.pr-loc{font-size:11px;color:var(--md);margin-bottom:6px;}
+.pr-tags{display:flex;gap:5px;}
+.dist{background:var(--gg);border-radius:var(--rf);padding:4px 10px;font-size:10px;font-weight:800;color:var(--dk);box-shadow:var(--sh-g);align-self:center;flex-shrink:0;}
+
+/* ════════════════════ PLACE DETAIL ════════════════════ */
+#s-place{background:var(--cr);}
+.pd-hero{height:290px;background:var(--bg);position:relative;overflow:hidden;}
+.pd-hero-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 65% 35%,rgba(229,192,123,.18) 0%,transparent 55%);}
+.pd-hero-ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;opacity:.9;}
+.pd-hero-cnt{position:absolute;bottom:18px;left:20px;right:20px;z-index:2;}
+.pd-hn{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:#fff;margin-bottom:5px;line-height:1.1;}
+.pd-hl{font-size:13px;color:rgba(255,255,255,.68);}
+.pd-ar{width:calc(100% - 40px);margin:14px 20px 0;background:var(--bg);border:2px solid rgba(229,192,123,.45);border-radius:var(--r1);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;box-shadow:var(--sh-b);transition:transform .12s;}
+.pd-ar:active{transform:scale(.98);}
+.pd-ar-l{display:flex;align-items:center;gap:12px;}
+.pd-ar-lbl{font-size:15px;font-weight:800;color:#fff;}
+.pd-ar-sub{font-size:11px;color:rgba(255,255,255,.55);}
+.ar-badge{background:var(--gg);border-radius:var(--rf);padding:5px 12px;font-size:11px;font-weight:800;color:var(--dk);box-shadow:var(--sh-g);}
+/* tabs */
+.tab-bar{display:flex;background:#fff;padding:4px;margin:14px 20px;border-radius:var(--r1);gap:2px;box-shadow:var(--sh-s);}
+.tb{flex:1;height:36px;border:none;border-radius:8px;background:transparent;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--md);cursor:pointer;transition:all .16s;}
+.tb:active{transform:scale(.95);}
+.tb.on{background:var(--bg);color:#fff;box-shadow:var(--sh-b);}
+/* tab content */
+.tab-pane{display:none;padding:0 20px 20px;animation:fadeIn .2s ease;}
+.tab-pane.on{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.ig{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.ic{background:#fff;border-radius:var(--r1);padding:12px;text-align:center;box-shadow:var(--sh-s);}
+.ic-ico{font-size:22px;margin-bottom:4px;}
+.ic-lbl{font-size:9px;color:var(--lt);text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px;}
+.ic-v{font-size:13px;font-weight:800;color:var(--dk);}
+.rit-item{background:#fff;border-radius:var(--r1);padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh-s);}
+.rit-ico{width:38px;height:38px;background:rgba(47,111,143,.09);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.rit-n{font-size:14px;font-weight:800;color:var(--dk);margin-bottom:2px;}
+.rit-d{font-size:11px;color:var(--md);}
+.etq-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid rgba(0,0,0,.05);}
+.etq-dot{width:8px;height:8px;background:var(--b2);border-radius:50%;flex-shrink:0;margin-top:4px;}
+.etq-t{font-size:13px;color:var(--dk);line-height:1.5;}
+.itin-step{background:#fff;border-radius:var(--r1);padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;box-shadow:var(--sh-s);}
+.itin-num{width:28px;height:28px;background:var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;}
+.itin-t{font-size:13px;font-weight:800;color:var(--dk);margin-bottom:2px;}
+.itin-d{font-size:11px;color:var(--md);}
+.prem-lock{background:var(--cr);border:1.5px dashed rgba(207,160,106,.55);border-radius:var(--r2);padding:18px;text-align:center;margin-top:12px;}
+
+/* ════════════════════ RITUALS ════════════════════ */
+#s-rituals{background:var(--cr);}
+.rg-hdr{background:var(--bg);padding:0 20px 80px;position:relative;overflow:hidden;}
+.rg-hdr-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:#fff;margin-top:8px;}
+.rg-cards{padding:0 20px;margin-top:-60px;position:relative;z-index:2;}
+.rgc{background:#fff;border-radius:var(--r2);overflow:hidden;margin-bottom:14px;box-shadow:var(--sh-s);display:flex;cursor:pointer;transition:transform .12s;}
+.rgc:active{transform:scale(.98);}
+.rg-accent{width:6px;flex-shrink:0;}
+.rg-body{flex:1;padding:14px;display:flex;align-items:center;gap:12px;}
+.rg-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.rg-t{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--dk);margin-bottom:3px;}
+.rg-m{font-size:11px;color:var(--md);}
+.rg-badge{background:rgba(47,111,143,.08);border:1px solid rgba(47,111,143,.18);border-radius:var(--rf);padding:4px 10px;font-size:10px;font-weight:800;color:var(--b1);}
+
+/* ════════════════════ SCAN / AR ════════════════════ */
+#s-scan{background:#07121a;}
+.scan-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(47,111,143,.25) 0%,transparent 65%);}
+.scan-hdr{position:absolute;top:0;left:0;right:0;padding:54px 20px 0;display:flex;align-items:center;justify-content:space-between;z-index:10;}
+.scan-hdr-t{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:#fff;}
+.scan-area{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);width:260px;height:260px;}
+.scan-frame{position:absolute;inset:0;border-radius:20px;}
+.scan-corner{position:absolute;width:30px;height:30px;border-color:var(--g1);border-style:solid;border-width:0;}
+.sc-tl{top:0;left:0;border-top-width:3px;border-left-width:3px;border-radius:6px 0 0 0;}
+.sc-tr{top:0;right:0;border-top-width:3px;border-right-width:3px;border-radius:0 6px 0 0;}
+.sc-bl{bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;border-radius:0 0 0 6px;}
+.sc-br{bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;border-radius:0 0 6px 0;}
+.scan-line{position:absolute;left:6px;right:6px;height:2px;background:linear-gradient(90deg,transparent,var(--g1),transparent);top:0;animation:scanAnim 2s ease-in-out infinite;}
+@keyframes scanAnim{0%{top:6px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:248px;opacity:0}}
+.scan-ico{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:80px;opacity:.15;}
+.scan-info{position:absolute;bottom:160px;left:0;right:0;text-align:center;}
+.scan-lbl{font-size:14px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:4px;}
+.scan-sub{font-size:11px;color:rgba(255,255,255,.4);}
+.scan-btn-row{position:absolute;bottom:90px;left:0;right:0;display:flex;justify-content:center;gap:20px;}
+.scan-mode-btn{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
+.scan-mode-ico{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .12s;}
+.scan-mode-ico:active{transform:scale(.9);}
+.scan-mode-lbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.45);}
+.scan-credits{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin-top:148px;background:rgba(255,255,255,.07);border:1px solid rgba(229,192,123,.25);border-radius:var(--rf);padding:5px 16px;font-size:11px;color:rgba(255,255,255,.5);}
+.scan-credits span{color:var(--g1);font-weight:800;}
+
+/* ════════════════════ GAMES ════════════════════ */
+#s-games{background:var(--cr);}
+.gm-hdr{background:var(--ng);padding:0 20px 24px;position:relative;overflow:hidden;}
+.gm-hdr::before{content:'';position:absolute;width:220px;height:220px;background:radial-gradient(circle,rgba(229,192,123,.13),transparent 70%);top:-60px;right:-40px;}
+.gm-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:#fff;position:relative;z-index:2;}
+.gm-title span{color:var(--g1);}
+.xp-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;position:relative;z-index:2;}
+.xp-lbl{font-size:11px;color:rgba(255,255,255,.45);}
+.xp-bar{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin:0 10px;}
+.xp-fill{height:100%;width:62%;background:var(--gg-h);border-radius:3px;}
+.gc{background:#fff;border-radius:var(--r2);overflow:hidden;margin-bottom:14px;box-shadow:var(--sh-s);}
+.gch{padding:16px;display:flex;align-items:center;gap:14px;}
+.gci{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.gct{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--dk);}
+.gcd{font-size:12px;color:var(--md);}
+.gcf{border-top:1px solid rgba(0,0,0,.05);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.live-b{background:#D93030;color:#fff;border-radius:var(--rf);padding:3px 10px;font-size:10px;font-weight:800;display:flex;align-items:center;gap:4px;}
+.ld{width:6px;height:6px;background:#fff;border-radius:50%;animation:bk 1s infinite;}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:.25}}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 14px;}
+.qo{background:var(--cr);border-radius:10px;padding:10px;text-align:center;border:1.5px solid rgba(47,111,143,.14);font-size:12px;font-weight:700;color:var(--dk);cursor:pointer;transition:all .14s;}
+.qo:active{transform:scale(.95);}
+.qo.correct{background:var(--bg);color:#fff;border-color:transparent;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.05);}
+.lb-n{width:24px;text-align:center;font-size:12px;font-weight:800;color:var(--md);}
+.lb-n.top{color:var(--g2);}
+.lb-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.lb-nm{flex:1;font-size:13px;font-weight:700;color:var(--dk);}
+.lb-pt{font-size:12px;font-weight:800;color:var(--b2);}
+
+/* ════════════════════ CALENDAR ════════════════════ */
+#s-calendar{background:var(--cr);}
+.cal-hdr{background:var(--bg);padding:0 20px 20px;}
+.cal-t{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:#fff;margin-top:8px;}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-top:14px;}
+.cal-m{font-size:16px;font-weight:800;color:#fff;}
+.cal-nb{width:32px;height:32px;background:rgba(255,255,255,.14);border-radius:50%;border:none;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s;}
+.cal-nb:active{transform:scale(.9);}
+.cal-g{background:#fff;margin:0 20px;border-radius:var(--r2);padding:14px;box-shadow:0 4px 20px rgba(26,79,110,.12);}
+.cal-dh{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:10px;}
+.cal-dl{text-align:center;font-size:10px;font-weight:800;color:var(--md);text-transform:uppercase;letter-spacing:.5px;}
+.cal-cs{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cc{height:36px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--dk);border-radius:8px;position:relative;cursor:pointer;transition:background .14s;}
+.cc:active{background:var(--b5);}
+.cc.today{background:var(--bg);color:#fff;}
+.cc.he::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;}
+.cc.fg::after{background:var(--g1);}
+.cc.fgn::after{background:#4CAF50;}
+.cc.fp::after{background:#9C27B0;}
+.cc.fo::after{background:#FF9800;}
+.cc.om{color:var(--lt);}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--md);}
+.leg-dot{width:7px;height:7px;border-radius:50%;}
+.fest-list{padding:16px 20px 20px;}
+.fi-item{background:#fff;border-radius:var(--r2);padding:14px;margin-bottom:12px;box-shadow:var(--sh-s);display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:transform .12s;}
+.fi-item:active{transform:scale(.98);}
+.fi-bar{width:5px;border-radius:3px;align-self:stretch;flex-shrink:0;}
+.fi-ico{font-size:28px;flex-shrink:0;}
+.fi-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--dk);margin-bottom:2px;}
+.fi-date{font-size:12px;color:var(--md);margin-bottom:7px;}
+.fi-rem{display:inline-flex;align-items:center;gap:5px;background:rgba(47,111,143,.07);border:1px solid rgba(47,111,143,.16);border-radius:var(--rf);padding:4px 10px;font-size:10px;font-weight:800;color:var(--b1);}
+
+/* ════════════════════ PROFILE ════════════════════ */
+#s-profile{background:var(--cr);}
+.pf-hdr{background:var(--bg);padding:0 20px 90px;text-align:center;position:relative;overflow:hidden;}
+.pf-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(229,192,123,.10),transparent 60%);}
+.pf-av{width:80px;height:80px;border-radius:50%;background:var(--gg);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--dk);margin:0 auto 12px;box-shadow:var(--sh-g);border:3px solid rgba(255,255,255,.25);position:relative;z-index:2;}
+.pf-name{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:#fff;position:relative;z-index:2;}
+.pf-sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px;position:relative;z-index:2;}
+.pf-stats{background:#fff;border-radius:var(--r2);margin:-60px 20px 16px;padding:16px;box-shadow:var(--sh-b);position:relative;z-index:2;display:flex;justify-content:space-around;}
+.st-v{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--b1);}
+.st-l{font-size:10px;color:var(--md);text-transform:uppercase;letter-spacing:.5px;}
+.st-d{width:1px;background:rgba(0,0,0,.07);align-self:stretch;margin:4px 0;}
+.prem-card{background:var(--gg);border-radius:var(--r2);margin:0 20px 16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--sh-g);}
+.bdg-row{display:flex;gap:10px;padding:0 20px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;}
+.bdg-row::-webkit-scrollbar{display:none;}
+.bdg{flex-shrink:0;background:#fff;border-radius:var(--r1);padding:10px 12px;text-align:center;box-shadow:var(--sh-s);width:78px;}
+.bdg-ico{font-size:24px;margin-bottom:4px;}
+.bdg-n{font-size:9px;font-weight:800;color:var(--md);}
+.m-item{background:#fff;border-radius:var(--r1);padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px;box-shadow:var(--sh-s);cursor:pointer;transition:transform .12s;}
+.m-item:active{transform:scale(.98);}
+.m-ico{width:36px;height:36px;border-radius:10px;background:rgba(47,111,143,.09);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.m-lbl{flex:1;font-size:14px;font-weight:700;color:var(--dk);}
+.m-arr{font-size:13px;color:var(--lt);}
+
+/* ════════════════════ PODCASTS ════════════════════ */
+#s-podcasts{background:var(--cr);}
+.pk-hdr{background:var(--ng);padding:0 20px 24px;position:relative;overflow:hidden;}
+.pk-hdr-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 40%,rgba(229,192,123,.14),transparent 60%);}
+.pk-hdr-inner{position:relative;z-index:2;}
+.pk-t{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:#fff;margin-top:8px;}
+.np-banner{background:linear-gradient(135deg,rgba(229,192,123,.15),rgba(47,111,143,.2));border:1px solid rgba(229,192,123,.28);border-radius:var(--r2);padding:12px 14px;display:flex;align-items:center;gap:12px;margin-top:14px;}
+.np-th{width:44px;height:44px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.np-info{flex:1;}
+.np-ti{font-size:13px;font-weight:800;color:#fff;margin-bottom:2px;}
+.np-su{font-size:10px;color:rgba(255,255,255,.5);}
+.wvf{display:flex;align-items:center;gap:2px;height:20px;}
+.wvb{width:3px;border-radius:2px;background:var(--g1);animation:wv 1.1s ease-in-out infinite;}
+.wvb:nth-child(1){height:6px;animation-delay:0s}.wvb:nth-child(2){height:14px;animation-delay:.15s}.wvb:nth-child(3){height:10px;animation-delay:.3s}.wvb:nth-child(4){height:18px;animation-delay:.45s}.wvb:nth-child(5){height:8px;animation-delay:.6s}
+@keyframes wv{0%,100%{opacity:.3;transform:scaleY(.5)}50%{opacity:1;transform:scaleY(1)}}
+.np-ctrls{display:flex;align-items:center;gap:6px;}
+.np-btn{width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .12s;}
+.np-btn:active{transform:scale(.9);}
+.np-play{background:var(--gg);box-shadow:var(--sh-g);}
+.np-skip{background:rgba(255,255,255,.12);color:#fff;}
+.pk-cats{display:flex;gap:10px;overflow-x:auto;padding:14px 20px 0;scrollbar-width:none;}
+.pk-cats::-webkit-scrollbar{display:none;}
+.pk-cat{flex-shrink:0;padding:8px 16px;border-radius:var(--rf);border:1.5px solid rgba(47,111,143,.18);font-size:12px;font-weight:800;color:var(--dk);background:#fff;cursor:pointer;box-shadow:var(--sh-s);transition:all .16s;}
+.pk-cat:active{transform:scale(.93);}
+.pk-cat.on{background:var(--bg);color:#fff;border-color:transparent;box-shadow:var(--sh-b);}
+.pk-ep{background:#fff;border-radius:var(--r2);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;box-shadow:var(--sh-s);cursor:pointer;transition:transform .12s;}
+.pk-ep:active{transform:scale(.98);}
+.pk-ep.playing{border:1.5px solid rgba(229,192,123,.45);}
+.ep-th{width:54px;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.ep-ti{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--dk);margin-bottom:2px;line-height:1.2;}
+.ep-me{font-size:11px;color:var(--md);margin-bottom:5px;}
+.ep-ri{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0;}
+.ep-dur{font-size:11px;font-weight:800;color:var(--md);}
+.ep-pb{width:34px;height:34px;border-radius:50%;background:var(--gg);border:none;display:flex;align-items:center;justify-content:justify;box-shadow:var(--sh-g);cursor:pointer;align-items:center;justify-content:center;}
+.ep-pb.ps{background:var(--bg);box-shadow:var(--sh-b);}
+.tri{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:9px solid #2B2B2B;margin-left:1px;}
+.pb-bars{display:flex;gap:2px;align-items:center;}.pb-bar{width:3px;height:10px;background:#fff;border-radius:1px;}
+.prog-mini{height:3px;background:rgba(47,111,143,.12);border-radius:2px;margin-top:4px;overflow:hidden;}
+.prog-fill{height:100%;width:38%;background:var(--gg-h);border-radius:2px;}
+.mini-pl{position:sticky;bottom:58px;left:0;right:0;background:var(--b1);margin:0 12px;border-radius:var(--r2);padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(26,79,110,.4);border:1px solid rgba(229,192,123,.25);z-index:50;}
+.mp-th{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.mp-inf{flex:1;min-width:0;}
+.mp-ti{font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mp-su{font-size:10px;color:rgba(255,255,255,.5);}
+.mp-prog{height:2px;background:rgba(255,255,255,.15);border-radius:1px;margin-top:3px;overflow:hidden;}
+.mp-pf{height:100%;width:38%;background:var(--gg-h);border-radius:1px;}
+.mp-wvf{display:flex;align-items:center;gap:1.5px;height:14px;}
+.mp-wvb{width:2px;border-radius:1px;background:var(--g1);animation:wv 1.1s ease-in-out infinite;}
+.mp-wvb:nth-child(1){height:4px;animation-delay:0s}.mp-wvb:nth-child(2){height:9px;animation-delay:.15s}.mp-wvb:nth-child(3){height:6px;animation-delay:.3s}.mp-wvb:nth-child(4){height:12px;animation-delay:.45s}
+.mp-play{width:30px;height:30px;border-radius:50%;background:var(--gg);border:none;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-g);cursor:pointer;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(26,79,110,.92);color:#fff;padding:10px 20px;border-radius:var(--rf);font-size:13px;font-weight:700;z-index:9999;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;backdrop-filter:blur(8px);}
+.toast.show{opacity:1;}
+
+/* ── OUTER PAGE ── */
+.page-wrapper{display:flex;flex-direction:column;align-items:center;padding:20px 10px 10px;}
+.outer-hdr{text-align:center;margin-bottom:16px;}
+.outer-hdr h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--g1);letter-spacing:2px;}
+.outer-hdr p{color:rgba(255,255,255,.38);font-size:11px;margin-top:6px;letter-spacing:.8px;}
+.outer-pill{display:inline-block;background:var(--gg);border-radius:var(--rf);padding:4px 14px;font-size:11px;font-weight:800;color:var(--dk);margin-top:8px;letter-spacing:.5px;}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="outer-hdr">
+    <h1>Harmony<span style="color:#fff">Map</span></h1>
+    <div class="outer-pill">✦ FULLY INTERACTIVE PROTOTYPE ✦</div>
+    <p style="margin-top:8px">TAP ANY ELEMENT · ALL SCREENS CONNECTED · FULL NAVIGATION</p>
+  </div>
+
+  <div class="outer">
+    <div class="phone" id="app">
+      <div class="notch"><div class="nc-spk"></div><div class="nc-cam"></div></div>
+      <div id="toast" class="toast"></div>
+
+      <!-- ═══════ SPLASH ═══════ -->
+      <div id="s-splash" class="screen active" onclick="goTo('s-login')">
+        <div class="spl-bg"></div>
+        <div class="spl-pat"></div>
+        <div class="spl-body">
+          <svg class="spl-lotus" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="lg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#E5C07B"/><stop offset="100%" stop-color="#CFA06A"/></radialGradient></defs>
+            <ellipse cx="60" cy="60" rx="17" ry="31" fill="url(#lg)" opacity=".74" transform="rotate(0 60 60)"/>
+            <ellipse cx="60" cy="60" rx="17" ry="31" fill="url(#lg)" opacity=".74" transform="rotate(45 60 60)"/>
+            <ellipse cx="60" cy="60" rx="17" ry="31" fill="url(#lg)" opacity=".74" transform="rotate(90 60 60)"/>
+            <ellipse cx="60" cy="60" rx="17" ry="31" fill="url(#lg)" opacity=".74" transform="rotate(135 60 60)"/>
+            <ellipse cx="60" cy="60" rx="17" ry="31" fill="url(#lg)" opacity=".74" transform="rotate(180 60 60)"/>
+            <ellipse cx="60" cy="60" rx="17" ry="31" fill="url(#lg)" opacity=".74" transform="rotate(225 60 60)"/>
+            <ellipse cx="60" cy="60" rx="17" ry="31" fill="url(#lg)" opacity=".74" transform="rotate(270 60 60)"/>
+            <ellipse cx="60" cy="60" rx="17" ry="31" fill="url(#lg)" opacity=".74" transform="rotate(315 60 60)"/>
+            <circle cx="60" cy="60" r="17" fill="url(#lg)"/><circle cx="60" cy="60" r="8" fill="rgba(255,255,255,.4)"/>
+          </svg>
+          <div class="hd1 spl-title">Harmony<span>Map</span></div>
+          <div class="spl-sub">Explore · Learn · Respect</div>
+          <div class="spl-tag">"Where every journey begins with<br>understanding and reverence."</div>
+        </div>
+        <div class="spl-loader"><div class="spl-fill"></div></div>
+        <div class="spl-tap">TAP ANYWHERE TO BEGIN</div>
+      </div>
+
+      <!-- ═══════ LOGIN ═══════ -->
+      <div id="s-login" class="screen">
+        <div class="lg-top">
+          <div class="lg-ring lg-r1"></div><div class="lg-ring lg-r2"></div><div class="lg-ring lg-r3"></div>
+          <div class="lg-ico">
+            <svg width="70" height="70" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+              <defs><radialGradient id="lg2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#E5C07B"/><stop offset="100%" stop-color="#CFA06A"/></radialGradient></defs>
+              <circle cx="36" cy="36" r="33" fill="none" stroke="rgba(229,192,123,.32)" stroke-width="1.5"/>
+              <ellipse cx="36" cy="36" rx="9" ry="18" fill="url(#lg2)" opacity=".76" transform="rotate(0 36 36)"/>
+              <ellipse cx="36" cy="36" rx="9" ry="18" fill="url(#lg2)" opacity=".76" transform="rotate(60 36 36)"/>
+              <ellipse cx="36" cy="36" rx="9" ry="18" fill="url(#lg2)" opacity=".76" transform="rotate(120 36 36)"/>
+              <ellipse cx="36" cy="36" rx="9" ry="18" fill="url(#lg2)" opacity=".76" transform="rotate(180 36 36)"/>
+              <ellipse cx="36" cy="36" rx="9" ry="18" fill="url(#lg2)" opacity=".76" transform="rotate(240 36 36)"/>
+              <ellipse cx="36" cy="36" rx="9" ry="18" fill="url(#lg2)" opacity=".76" transform="rotate(300 36 36)"/>
+              <circle cx="36" cy="36" r="10" fill="url(#lg2)"/><circle cx="36" cy="36" r="5" fill="rgba(255,255,255,.45)"/>
+            </svg>
+          </div>
+          <div class="lg-h">Begin Your Journey</div>
+          <div class="lg-s">Discover sacred places worldwide</div>
+        </div>
+        <div class="lg-body">
+          <div class="f-group"><label class="f-lbl">Email Address</label><input class="f-inp" id="lg-email" type="email" placeholder="you@example.com"></div>
+          <div class="f-group"><label class="f-lbl">Password</label><input class="f-inp" id="lg-pass" type="password" placeholder="••••••••"><div class="forgot">Forgot password?</div></div>
+          <button class="btn btn-gold btn-full mt8" onclick="doLogin()">Login to HarmonyMap</button>
+          <div class="div-row">or continue with</div>
+          <div class="soc-row">
+            <div class="soc-btn" onclick="doLogin()">🌐 Google</div>
+            <div class="soc-btn" onclick="doLogin()">📱 Apple</div>
+          </div>
+          <button class="btn btn-out btn-full" onclick="doLogin()">Create Free Account</button>
+          <div class="lg-foot">New here? <span onclick="doLogin()">Join HarmonyMap for free</span></div>
+        </div>
+      </div>
+
+      <!-- ═══════ HOME ═══════ -->
+      <div id="s-home" class="screen">
+        <div class="h-hdr">
+          <div class="h-hdr-glow"></div><div class="h-hdr-pat"></div>
+          <div class="h-hdr-inner">
+            <div class="sb dark" style="background:transparent;padding:14px 0 0">
+              <div><div style="font-size:11px;color:rgba(255,255,255,.55);letter-spacing:1px;text-transform:uppercase">Welcome back</div><div class="hd4" style="color:#fff">Aryan Sharma 🙏</div></div>
+              <div class="h-av">AS</div>
+            </div>
+            <div class="h-search" onclick="showToast('Search coming soon!')">
+              <span>🔍</span><span>Search temples, mosques, churches…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- banner -->
+        <div class="h-banner" onclick="goTo('s-rituals')">
+          <div class="h-banner-ico">🏔️</div>
+          <div class="f1">
+            <div class="h-banner-title">Kedarnath Yatra — Season Open</div>
+            <div class="h-banner-sub">Limited slots · Book your spiritual journey</div>
+          </div>
+          <div style="font-size:20px;color:var(--g1)">›</div>
+        </div>
+
+        <!-- cultures -->
+        <div class="sec-hd"><span class="sec-title">Explore by Culture</span></div>
+        <div class="cult-scroll scroll-h" style="padding:10px 20px 0">
+          <div class="cult-chip on shrink-0" onclick="setCult(this)"><span class="cult-em">🕉️</span> Hindu</div>
+          <div class="cult-chip shrink-0" onclick="setCult(this)"><span class="cult-em">☪️</span> Islamic</div>
+          <div class="cult-chip shrink-0" onclick="setCult(this)"><span class="cult-em">✝️</span> Christian</div>
+          <div class="cult-chip shrink-0" onclick="setCult(this)"><span class="cult-em">☬</span> Sikh</div>
+          <div class="cult-chip shrink-0" onclick="setCult(this)"><span class="cult-em">☸️</span> Buddhist</div>
+          <div class="cult-chip shrink-0" onclick="setCult(this)"><span class="cult-em">🔯</span> Jewish</div>
+          <div class="cult-chip shrink-0" onclick="setCult(this)"><span class="cult-em">🌺</span> Parsi</div>
+          <div class="cult-chip shrink-0" onclick="setCult(this)"><span class="cult-em">+</span> More</div>
+        </div>
+
+        <!-- featured places horizontal -->
+        <div class="sec-hd mt16"><span class="sec-title">✨ Featured Places</span><span class="see-all" onclick="goTo('s-map')">See on Map</span></div>
+        <div class="scroll-h mt12" style="padding:0 20px">
+          <div class="pl-h-card" onclick="openPlace('Sai Baba Samadhi Mandir','🛕','Shirdi, Maharashtra')">
+            <div class="pl-img" style="background:linear-gradient(135deg,rgba(47,111,143,.15),rgba(169,196,207,.3))">
+              🛕<div class="pl-img-overlay"></div>
+              <div class="pl-badge">🕉️ Hindu</div>
+            </div>
+            <div class="pl-body">
+              <div class="pl-name">Sai Baba Samadhi Mandir</div>
+              <div class="pl-loc">📍 Shirdi · 2.3 km</div>
+              <div class="pl-tags"><span class="tag">🎧 Audio</span><span class="tag tag-gold">✨ AR</span></div>
+            </div>
+          </div>
+          <div class="pl-h-card" onclick="openPlace('Mecca Masjid','🕌','Hyderabad, Telangana')">
+            <div class="pl-img" style="background:linear-gradient(135deg,rgba(46,139,87,.15),rgba(144,238,144,.15))">
+              🕌<div class="pl-img-overlay"></div>
+              <div class="pl-badge">☪️ Islam</div>
+            </div>
+            <div class="pl-body">
+              <div class="pl-name">Mecca Masjid</div>
+              <div class="pl-loc">📍 Hyderabad · 4.8 km</div>
+              <div class="pl-tags"><span class="tag">🎧 Audio</span></div>
+            </div>
+          </div>
+          <div class="pl-h-card" onclick="openPlace('Golden Temple','☬','Amritsar, Punjab')">
+            <div class="pl-img" style="background:linear-gradient(135deg,rgba(255,152,0,.15),rgba(255,200,100,.15))">
+              ☬<div class="pl-img-overlay"></div>
+              <div class="pl-badge">☬ Sikh</div>
+            </div>
+            <div class="pl-body">
+              <div class="pl-name">Golden Temple</div>
+              <div class="pl-loc">📍 Amritsar · 8.1 km</div>
+              <div class="pl-tags"><span class="tag tag-gold">✨ AR</span><span class="tag">🏆 UNESCO</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- feature grid -->
+        <div class="sec-hd mt16"><span class="sec-title">Quick Access</span></div>
+        <div class="feat-grid mt12" style="padding:0 20px">
+          <div class="fi" onclick="goTo('s-map')"><div class="fi-ico fi-b">🗺️</div><div class="fi-lbl">Explore Map</div></div>
+          <div class="fi" onclick="goTo('s-rituals')"><div class="fi-ico fi-b">📖</div><div class="fi-lbl">Rituals Guide</div></div>
+          <div class="fi" onclick="goTo('s-scan')" style="border:1.5px solid rgba(229,192,123,.4)"><div class="fi-ico" style="background:var(--gg)">📷</div><div class="fi-lbl" style="color:var(--b1)">AR Scan</div></div>
+          <div class="fi" onclick="goTo('s-podcasts')"><div class="fi-ico fi-g">🎧</div><div class="fi-lbl">Podcasts</div></div>
+          <div class="fi" onclick="goTo('s-games')"><div class="fi-ico fi-g">🎮</div><div class="fi-lbl">Games</div></div>
+          <div class="fi" onclick="goTo('s-calendar')"><div class="fi-ico fi-b">🗓️</div><div class="fi-lbl">Festival Cal</div></div>
+          <div class="fi" onclick="showToast('Prayer board opening...')"><div class="fi-ico fi-g">🙏</div><div class="fi-lbl">Pray for Others</div></div>
+          <div class="fi" onclick="showToast('Travel packages coming soon!')"><div class="fi-ico fi-b">✈️</div><div class="fi-lbl">Travel Pkgs</div></div>
+        </div>
+
+        <!-- podcast preview -->
+        <div class="sec-hd mt20"><span class="sec-title">🎧 Spiritual Talks</span><span class="see-all" onclick="goTo('s-podcasts')">See all</span></div>
+        <div class="scroll-h mt12" style="padding:0 20px">
+          <div class="pod-card" onclick="goTo('s-podcasts')">
+            <div class="pod-thumb" style="background:linear-gradient(135deg,#1A4F6E,#2F6F8F)">🛕<div class="pod-play"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="1,0 10,5 1,10" fill="#2B2B2B"/></svg></div></div>
+            <div class="pod-body"><div class="pod-t">Understanding Temple Rituals</div><div class="pod-m">⏱ 24 min · 🕉️ Hindu</div></div>
+          </div>
+          <div class="pod-card" onclick="goTo('s-podcasts')">
+            <div class="pod-thumb" style="background:linear-gradient(135deg,#3d1a5e,#5c2d91)">🪔<div class="pod-play"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="1,0 10,5 1,10" fill="#2B2B2B"/></svg></div></div>
+            <div class="pod-body"><div class="pod-t">The Meaning of Aarti</div><div class="pod-m">⏱ 18 min · 🔮 Spiritual</div></div>
+          </div>
+          <div class="pod-card" onclick="goTo('s-podcasts')">
+            <div class="pod-thumb" style="background:linear-gradient(135deg,#1a3d1a,#2e6b2e)">🕌<div class="pod-play"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="1,0 10,5 1,10" fill="#2B2B2B"/></svg></div></div>
+            <div class="pod-body"><div class="pod-t">Voices from the Mosque</div><div class="pod-m">⏱ 31 min · ☪️ Islamic</div></div>
+          </div>
+        </div>
+
+        <div style="height:100px"></div>
+        <div class="bnav" id="bnav-home">
+          <div class="bn-item on" onclick="navTo('s-home','home')"><div class="bn-ico">🏠</div><div class="bn-lbl">Explore</div><div class="bn-dot"></div></div>
+          <div class="bn-item" onclick="navTo('s-rituals','rituals')"><div class="bn-ico">📖</div><div class="bn-lbl">Rituals</div></div>
+          <div class="bn-item" onclick="goTo('s-scan')" style="flex-direction:column;align-items:center;justify-content:flex-start"><div class="bn-fab">📷</div><div class="bn-lbl" style="margin-top:4px">Scan</div></div>
+          <div class="bn-item" onclick="navTo('s-calendar','calendar')"><div class="bn-ico">🗓️</div><div class="bn-lbl">Calendar</div></div>
+          <div class="bn-item" onclick="navTo('s-profile','profile')"><div class="bn-ico">👤</div><div class="bn-lbl">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- ═══════ MAP ═══════ -->
+      <div id="s-map" class="screen">
+        <div class="map-canvas">
+          <div class="map-grid"></div>
+          <svg width="100%" height="100%" style="position:absolute;inset:0" viewBox="0 0 390 480">
+            <path d="M0,160 Q70,135 160,175 Q250,215 310,155 Q350,115 390,145" stroke="rgba(255,255,255,.4)" stroke-width="4" fill="none"/>
+            <path d="M0,240 Q90,218 180,258 Q270,298 390,235" stroke="rgba(255,255,255,.28)" stroke-width="3" fill="none"/>
+            <path d="M200,0 Q218,80 208,165 Q198,248 215,330 Q225,390 215,480" stroke="rgba(255,255,255,.32)" stroke-width="3" fill="none"/>
+            <rect x="50" y="95" width="90" height="65" rx="5" fill="rgba(255,255,255,.07)"/>
+            <rect x="210" y="175" width="110" height="85" rx="5" fill="rgba(255,255,255,.05)"/>
+          </svg>
+          <div class="map-status">
+            <span style="font-size:13px;font-weight:800;color:var(--b1)">9:41</span>
+            <span style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--b1)">HarmonyMap</span>
+            <span style="font-size:11px;color:var(--b1)">●●●</span>
+          </div>
+          <div class="map-fbar">
+            <div class="fc on" onclick="setFilter(this)">All</div>
+            <div class="fc" onclick="setFilter(this)">🛕 Temples</div>
+            <div class="fc" onclick="setFilter(this)">🕌 Mosques</div>
+            <div class="fc" onclick="setFilter(this)">⛪ Churches</div>
+            <div class="fc" onclick="setFilter(this)">☬ Sikh</div>
+            <div class="fc" onclick="setFilter(this)">☸️ Buddhist</div>
+          </div>
+          <!-- Pins -->
+          <div class="map-pin" style="left:30%;top:37%" onclick="openPlace('Sai Baba Samadhi Mandir','🛕','Shirdi, Maharashtra')">
+            <div class="pin-head" style="background:var(--g1)"><span>🛕</span></div><div class="pin-lbl">Sai Mandir</div>
+          </div>
+          <div class="map-pin" style="left:56%;top:26%" onclick="openPlace('Mecca Masjid','🕌','Hyderabad, Telangana')">
+            <div class="pin-head" style="background:#4CAF50"><span>🕌</span></div><div class="pin-lbl">Masjid</div>
+          </div>
+          <div class="map-pin" style="left:71%;top:50%" onclick="openPlace('St. Francis Cathedral','⛪','Old Goa')">
+            <div class="pin-head" style="background:var(--b3)"><span>⛪</span></div><div class="pin-lbl">Cathedral</div>
+          </div>
+          <div class="map-pin" style="left:17%;top:54%" onclick="openPlace('Golden Temple','☬','Amritsar, Punjab')">
+            <div class="pin-head" style="background:#FF9800"><span>☬</span></div><div class="pin-lbl">Gurudwara</div>
+          </div>
+          <div class="map-pin" style="left:45%;top:60%" onclick="openPlace('Tawang Monastery','☸️','Arunachal Pradesh')">
+            <div class="pin-head" style="background:#9C27B0"><span>☸️</span></div><div class="pin-lbl">Monastery</div>
+          </div>
+          <button class="back" onclick="goBack()">‹</button>
+        </div>
+
+        <div class="map-sheet">
+          <div class="sh-handle"></div>
+          <div class="hd5" style="color:var(--dk);margin-bottom:12px">14 places nearby</div>
+          <div class="pr-card" onclick="openPlace('Sai Baba Samadhi Mandir','🛕','Shirdi, Maharashtra')">
+            <div class="pr-thumb" style="background:rgba(47,111,143,.12)">🛕</div>
+            <div class="f1"><div class="pr-name">Sai Baba Samadhi Mandir</div><div class="pr-loc">📍 Shirdi, Maharashtra</div><div class="pr-tags"><span class="tag">🕉️ Hindu</span><span class="tag tag-gold">✨ AR</span></div></div>
+            <div class="dist">2.3 km</div>
+          </div>
+          <div class="pr-card" onclick="openPlace('Mecca Masjid','🕌','Hyderabad, Telangana')">
+            <div class="pr-thumb" style="background:rgba(46,139,87,.12)">🕌</div>
+            <div class="f1"><div class="pr-name">Mecca Masjid</div><div class="pr-loc">📍 Hyderabad, Telangana</div><div class="pr-tags"><span class="tag">☪️ Islam</span><span class="tag">Audio</span></div></div>
+            <div class="dist">4.8 km</div>
+          </div>
+          <div class="pr-card" onclick="openPlace('Golden Temple','☬','Amritsar, Punjab')">
+            <div class="pr-thumb" style="background:rgba(255,152,0,.12)">☬</div>
+            <div class="f1"><div class="pr-name">Golden Temple</div><div class="pr-loc">📍 Amritsar, Punjab</div><div class="pr-tags"><span class="tag">☬ Sikh</span><span class="tag tag-gold">✨ AR</span></div></div>
+            <div class="dist">8.1 km</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ PLACE DETAIL ═══════ -->
+      <div id="s-place" class="screen">
+        <div class="pd-hero">
+          <div class="pd-hero-glow"></div>
+          <div class="pd-hero-ico" id="pd-ico">🛕</div>
+          <button class="back" onclick="goBack()">‹</button>
+          <div class="pd-hero-cnt">
+            <div class="pd-hn" id="pd-name">Sai Baba Samadhi Mandir</div>
+            <div class="pd-hl" id="pd-loc">📍 Shirdi, Maharashtra</div>
+          </div>
+        </div>
+
+        <!-- AR button -->
+        <div class="pd-ar" onclick="goTo('s-scan')">
+          <div class="pd-ar-l">
+            <span style="font-size:28px">🔭</span>
+            <div><div class="pd-ar-lbl">Scan &amp; Explore (AR)</div><div class="pd-ar-sub">3 free scans remaining</div></div>
+          </div>
+          <div class="ar-badge">AR Ready</div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+          <button class="tb on" onclick="switchTab(this,'tp-overview')">Overview</button>
+          <button class="tb" onclick="switchTab(this,'tp-rituals')">Rituals</button>
+          <button class="tb" onclick="switchTab(this,'tp-itinerary')">Itinerary</button>
+          <button class="tb" onclick="switchTab(this,'tp-etiquette')">Etiquette</button>
+        </div>
+
+        <!-- Tab: Overview -->
+        <div id="tp-overview" class="tab-pane on">
+          <div class="ig">
+            <div class="ic"><div class="ic-ico">⏱️</div><div class="ic-lbl">Duration</div><div class="ic-v">3–5 Days</div></div>
+            <div class="ic"><div class="ic-ico">🌤️</div><div class="ic-lbl">Best Time</div><div class="ic-v">May–Jun</div></div>
+            <div class="ic"><div class="ic-ico">⛰️</div><div class="ic-lbl">Difficulty</div><div class="ic-v">Moderate</div></div>
+          </div>
+          <div class="hd5" style="color:var(--dk);margin-bottom:12px">About this Place</div>
+          <p style="font-size:13px;color:var(--md);line-height:1.7">One of India's most revered pilgrimage destinations. The temple complex draws millions of devotees each year seeking blessings and spiritual renewal. Surrounded by sacred history and living traditions.</p>
+          <!-- related podcast -->
+          <div style="background:#fff;border-radius:var(--r2);padding:14px;display:flex;align-items:center;gap:12px;margin-top:14px;border-left:4px solid var(--g1);box-shadow:var(--sh-s);cursor:pointer" onclick="goTo('s-podcasts')">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1A4F6E,#2F6F8F);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🎧</div>
+            <div class="f1"><div style="font-size:13px;font-weight:800;color:var(--dk);margin-bottom:2px">Related Podcast</div><div style="font-size:11px;color:var(--md)">Spiritual Journeys in India · 42 min</div></div>
+            <button class="btn btn-gold btn-pill" style="padding:7px 14px;font-size:12px">Play</button>
+          </div>
+          <div class="prem-lock mt16">
+            <div style="font-size:24px;margin-bottom:8px">🔒</div>
+            <div class="hd5" style="margin-bottom:4px">Unlock Full Journey</div>
+            <div style="font-size:12px;color:var(--md);margin-bottom:12px">Full itinerary, insider rituals & exclusive audio guide</div>
+            <button class="btn btn-gold" style="padding:0 28px;height:44px;font-size:13px;border-radius:var(--r1)" onclick="showToast('Premium unlocked! 🎉')">Unlock for ₹99</button>
+          </div>
+        </div>
+
+        <!-- Tab: Rituals -->
+        <div id="tp-rituals" class="tab-pane">
+          <div class="hd5" style="color:var(--dk);margin-bottom:12px">🙏 Key Rituals</div>
+          <div class="rit-item"><div class="rit-ico">🪔</div><div><div class="rit-n">Aarti</div><div class="rit-d">Lamp worship ceremony at dawn & dusk — join the congregation</div></div></div>
+          <div class="rit-item"><div class="rit-ico">👁️</div><div><div class="rit-n">Darshan</div><div class="rit-d">Sacred viewing of the deity — queue opens at 4 AM</div></div></div>
+          <div class="rit-item"><div class="rit-ico">🍚</div><div><div class="rit-n">Prasad</div><div class="rit-d">Blessed food offered after prayer — always accept with right hand</div></div></div>
+          <div class="rit-item"><div class="rit-ico">🌸</div><div><div class="rit-n">Abhishek</div><div class="rit-d">Sacred bathing of the deity — book through temple trust</div></div></div>
+          <div class="rit-item"><div class="rit-ico">📿</div><div><div class="rit-n">Parikrama</div><div class="rit-d">Circumambulation of the shrine — always clockwise</div></div></div>
+          <div class="rit-item"><div class="rit-ico">🔔</div><div><div class="rit-n">Mangal Aarti</div><div class="rit-d">Pre-dawn special prayer — most auspicious of the day</div></div></div>
+        </div>
+
+        <!-- Tab: Itinerary -->
+        <div id="tp-itinerary" class="tab-pane">
+          <div class="hd5" style="color:var(--dk);margin-bottom:12px">📅 Suggested 3-Day Plan</div>
+          <div class="itin-step"><div class="itin-num">1</div><div><div class="itin-t">Day 1 — Arrival & Orientation</div><div class="itin-d">Arrive, settle, attend evening Aarti at 6 PM. Join the queue for Darshan.</div></div></div>
+          <div class="itin-step"><div class="itin-num">2</div><div><div class="itin-t">Morning — Mangal Aarti</div><div class="itin-d">Wake at 3:30 AM for the pre-dawn Mangal Aarti. Deeply spiritual experience.</div></div></div>
+          <div class="itin-step"><div class="itin-num">3</div><div><div class="itin-t">Day 2 — Temple Complex Tour</div><div class="itin-d">Explore the full complex with AR guide. Visit Dwarkamai mosque & Chavadi.</div></div></div>
+          <div class="itin-step"><div class="itin-num">4</div><div><div class="itin-t">Day 3 — Saptashringi Trek</div><div class="itin-d">Optional half-day trek to nearby shrine. Prasad lunch at temple trust.</div></div></div>
+          <div class="itin-step"><div class="itin-num">5</div><div><div class="itin-t">Departure — Final Blessing</div><div class="itin-d">Attend morning Aarti, collect prasad, take blessings for journey home.</div></div></div>
+          <div class="prem-lock mt4"><div style="font-size:20px;margin-bottom:6px">🔒</div><div style="font-size:13px;font-weight:700;color:var(--dk);margin-bottom:4px">Full 5-Day Itinerary Available in Premium</div><button class="btn btn-gold btn-pill mt8" style="padding:7px 20px;font-size:12px" onclick="showToast('Premium unlocked! 🎉')">Unlock ₹99</button></div>
+        </div>
+
+        <!-- Tab: Etiquette -->
+        <div id="tp-etiquette" class="tab-pane">
+          <div class="hd5" style="color:var(--dk);margin-bottom:12px">💡 Do's & Don'ts</div>
+          <div style="font-size:12px;font-weight:800;color:var(--b1);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px">Must Follow</div>
+          <div class="etq-item"><div class="etq-dot"></div><div class="etq-t">Remove footwear before entering — footwear stalls available outside</div></div>
+          <div class="etq-item"><div class="etq-dot"></div><div class="etq-t">Maintain silence inside the inner sanctum at all times</div></div>
+          <div class="etq-item"><div class="etq-dot"></div><div class="etq-t">Dress modestly — full sleeves, covered legs required for all genders</div></div>
+          <div class="etq-item"><div class="etq-dot"></div><div class="etq-t">Wash hands before receiving Prasad and accepting with right hand only</div></div>
+          <div style="font-size:12px;font-weight:800;color:var(--b2);letter-spacing:.8px;text-transform:uppercase;margin:14px 0 10px">Please Avoid</div>
+          <div class="etq-item" style="border-color:rgba(220,50,50,.10)"><div class="etq-dot" style="background:#c0392b"></div><div class="etq-t">Photography inside the main shrine — strictly prohibited</div></div>
+          <div class="etq-item" style="border-color:rgba(220,50,50,.10)"><div class="etq-dot" style="background:#c0392b"></div><div class="etq-t">Loud conversations or phone calls near the prayer area</div></div>
+          <div class="etq-item" style="border:none;border-color:rgba(220,50,50,.10)"><div class="etq-dot" style="background:#c0392b"></div><div class="etq-t">Entering after consuming non-vegetarian food or alcohol</div></div>
+        </div>
+
+        <div style="height:30px"></div>
+      </div>
+
+      <!-- ═══════ RITUALS GUIDE ═══════ -->
+      <div id="s-rituals" class="screen">
+        <div class="rg-hdr">
+          <div style="height:44px"></div>
+          <button class="back" onclick="goBack()">‹</button>
+          <div style="font-size:11px;color:rgba(255,255,255,.55);letter-spacing:1.5px;text-transform:uppercase;padding-top:4px">Sacred Journeys</div>
+          <div class="rg-hdr-title">Rituals Guide</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.58);margin-top:4px">Deep dive into spiritual practices worldwide</div>
+        </div>
+        <div class="rg-cards">
+          <div class="rgc" onclick="openPlace('Kedarnath Temple','⛰️','Rudraprayag, Uttarakhand')">
+            <div class="rg-accent" style="background:linear-gradient(var(--g1),var(--g2))"></div>
+            <div class="rg-body"><div class="rg-ico" style="background:rgba(229,192,123,.14)">⛰️</div><div class="f1"><div class="rg-t">Kedarnath Yatra</div><div class="rg-m">⏱️ 3–5 days · 🕉️ Hindu · Moderate</div></div><div class="rg-badge">Premium</div></div>
+          </div>
+          <div class="rgc" onclick="openPlace('Varanasi Ghats','🌊','Varanasi, Uttar Pradesh')">
+            <div class="rg-accent" style="background:var(--bg)"></div>
+            <div class="rg-body"><div class="rg-ico" style="background:rgba(47,111,143,.10)">🌊</div><div class="f1"><div class="rg-t">Varanasi Ghat Rituals</div><div class="rg-m">⏱️ 2–4 days · 🕉️ Hindu · Easy</div></div><div class="rg-badge" style="background:rgba(76,175,80,.08);border-color:rgba(76,175,80,.2);color:#2e7d32">Free</div></div>
+          </div>
+          <div class="rgc" onclick="openPlace('Golden Temple','☬','Amritsar, Punjab')">
+            <div class="rg-accent" style="background:linear-gradient(#FF9800,#F57C00)"></div>
+            <div class="rg-body"><div class="rg-ico" style="background:rgba(255,152,0,.12)">☬</div><div class="f1"><div class="rg-t">Golden Temple Langar</div><div class="rg-m">⏱️ 1–2 days · ☬ Sikh · Easy</div></div><div class="rg-badge">Premium</div></div>
+          </div>
+          <div class="rgc" onclick="showToast('Hajj & Umrah guide opening...')">
+            <div class="rg-accent" style="background:linear-gradient(#4CAF50,#2E7D32)"></div>
+            <div class="rg-body"><div class="rg-ico" style="background:rgba(76,175,80,.10)">🕌</div><div class="f1"><div class="rg-t">Hajj & Umrah Guide</div><div class="rg-m">⏱️ 5–7 days · ☪️ Islam · Sacred</div></div><div class="rg-badge">Premium</div></div>
+          </div>
+          <div class="rgc" onclick="showToast('Char Dham guide opening...')">
+            <div class="rg-accent" style="background:linear-gradient(#9C27B0,#6A1B9A)"></div>
+            <div class="rg-body"><div class="rg-ico" style="background:rgba(156,39,176,.10)">🏯</div><div class="f1"><div class="rg-t">Char Dham Yatra</div><div class="rg-m">⏱️ 10–14 days · 🕉️ Hindu · Hard</div></div><div class="rg-badge">Premium</div></div>
+          </div>
+          <div class="rgc" onclick="showToast('Buddhist pilgrimage guide...')">
+            <div class="rg-accent" style="background:linear-gradient(#1A4F6E,#2F6F8F)"></div>
+            <div class="rg-body"><div class="rg-ico" style="background:rgba(47,111,143,.10)">☸️</div><div class="f1"><div class="rg-t">Bodh Gaya Pilgrimage</div><div class="rg-m">⏱️ 2–3 days · ☸️ Buddhist · Easy</div></div><div class="rg-badge" style="background:rgba(76,175,80,.08);border-color:rgba(76,175,80,.2);color:#2e7d32">Free</div></div>
+          </div>
+        </div>
+        <!-- premium banner -->
+        <div style="background:var(--gg);border-radius:var(--r2);padding:18px;margin:4px 20px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--sh-g);cursor:pointer" onclick="showToast('Premium unlocked! 🎉')">
+          <div style="font-size:36px">✨</div>
+          <div class="f1"><div class="hd5" style="color:var(--dk);margin-bottom:3px">Unlock Deeper Understanding</div><div style="font-size:11px;color:rgba(43,43,43,.62);margin-bottom:9px">10,000+ prayers · Full guides · AR · Audio</div><button class="btn btn-blue btn-pill" style="padding:7px 18px;font-size:12px">Experience Full Journey — ₹99</button></div>
+        </div>
+
+        <div class="bnav">
+          <div class="bn-item" onclick="navTo('s-home','home')"><div class="bn-ico">🏠</div><div class="bn-lbl">Explore</div></div>
+          <div class="bn-item on" onclick="navTo('s-rituals','rituals')"><div class="bn-ico">📖</div><div class="bn-lbl">Rituals</div><div class="bn-dot"></div></div>
+          <div class="bn-item" onclick="goTo('s-scan')"><div class="bn-fab">📷</div><div class="bn-lbl" style="margin-top:4px">Scan</div></div>
+          <div class="bn-item" onclick="navTo('s-calendar','calendar')"><div class="bn-ico">🗓️</div><div class="bn-lbl">Calendar</div></div>
+          <div class="bn-item" onclick="navTo('s-profile','profile')"><div class="bn-ico">👤</div><div class="bn-lbl">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- ═══════ SCAN / AR ═══════ -->
+      <div id="s-scan" class="screen" style="background:#07121a">
+        <div class="scan-bg"></div>
+        <div class="scan-hdr">
+          <button class="back" style="position:static;background:rgba(255,255,255,.10);color:#fff;margin-right:auto" onclick="goBack()">‹</button>
+          <div class="scan-hdr-t" style="position:absolute;left:50%;transform:translateX(-50%)">AR Scanner</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.8px">BETA</div>
+        </div>
+        <div class="scan-area">
+          <div class="scan-frame">
+            <div class="scan-corner sc-tl"></div>
+            <div class="scan-corner sc-tr"></div>
+            <div class="scan-corner sc-bl"></div>
+            <div class="scan-corner sc-br"></div>
+            <div class="scan-line"></div>
+          </div>
+          <div class="scan-ico">🛕</div>
+        </div>
+        <div class="scan-info">
+          <div class="scan-lbl">Point at any sacred structure</div>
+          <div class="scan-sub">AR overlay will identify the place & reveal its story</div>
+        </div>
+        <div class="scan-credits"><span>3</span> free scans remaining</div>
+
+        <div class="scan-btn-row">
+          <div class="scan-mode-btn" onclick="showToast('Temple scan mode active!')">
+            <div class="scan-mode-ico">🛕</div><div class="scan-mode-lbl">Temples</div>
+          </div>
+          <div class="scan-mode-btn" onclick="simulateScan()">
+            <div class="scan-mode-ico" style="width:58px;height:58px;background:var(--gg);border-color:transparent;box-shadow:var(--sh-g)">📷</div>
+            <div class="scan-mode-lbl">Scan Now</div>
+          </div>
+          <div class="scan-mode-btn" onclick="showToast('Art scan mode active!')">
+            <div class="scan-mode-ico">🎨</div><div class="scan-mode-lbl">Art</div>
+          </div>
+        </div>
+
+        <!-- scan result popup -->
+        <div id="scan-result" style="position:absolute;bottom:80px;left:20px;right:20px;background:rgba(26,79,110,.95);border:1px solid rgba(229,192,123,.35);border-radius:var(--r2);padding:16px;display:none;backdrop-filter:blur(12px);">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="font-size:36px">🛕</div>
+            <div><div style="font-size:15px;font-weight:800;color:#fff">Sai Baba Samadhi Mandir</div><div style="font-size:11px;color:rgba(255,255,255,.55)">Identified · 98% confidence</div></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-gold btn-pill f1" style="height:38px;font-size:12px" onclick="openPlace('Sai Baba Samadhi Mandir','🛕','Shirdi, Maharashtra');document.getElementById('scan-result').style.display='none'">View Details</button>
+            <button class="btn btn-ghost btn-pill f1" style="height:38px;font-size:12px" onclick="document.getElementById('scan-result').style.display='none'">Dismiss</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ GAMES ═══════ -->
+      <div id="s-games" class="screen">
+        <div class="gm-hdr">
+          <div style="height:44px"></div>
+          <button class="back" onclick="goBack()">‹</button>
+          <div class="gm-title" style="position:relative;z-index:2">🎮 Sacred <span>Games</span></div>
+          <div class="xp-row"><div class="xp-lbl">Level 12 · 2,480 / 4,000 XP</div><div class="xp-bar"><div class="xp-fill"></div></div><div class="xp-lbl">Master</div></div>
+        </div>
+        <div style="padding:20px">
+          <!-- Guess the Place -->
+          <div class="gc">
+            <div class="gch">
+              <div class="gci" style="background:rgba(229,192,123,.14)">🎯</div>
+              <div><div class="gct">Guess the Place</div><div class="gcd">Read the clue, pick the correct answer</div></div>
+            </div>
+            <div style="padding:4px 16px 6px;font-size:12px;color:var(--md)">🔍 Clue: <em>"The river meets the holy ghats at dawn…"</em></div>
+            <div class="quiz-opts">
+              <div class="qo" onclick="answerQuiz(this,false)">🌊 Varanasi</div>
+              <div class="qo" onclick="answerQuiz(this,false)">⛰️ Kedarnath</div>
+              <div class="qo" onclick="answerQuiz(this,false)">🕌 Ajmer</div>
+              <div class="qo correct" onclick="answerQuiz(this,true)">🏯 Haridwar ✓</div>
+            </div>
+          </div>
+
+          <!-- Live Challenge -->
+          <div class="gc">
+            <div class="gch">
+              <div class="gci" style="background:rgba(217,48,48,.09)">⚔️</div>
+              <div class="f1"><div class="gct">Live Challenge</div><div class="gcd">1v1 · Real-time · Cultural duel</div></div>
+              <div class="live-b"><div class="ld"></div>LIVE</div>
+            </div>
+            <div class="gcf">
+              <div><div style="font-size:13px;font-weight:800;color:var(--dk)">3 players waiting</div><div style="font-size:11px;color:var(--md)">Avg score 780 pts</div></div>
+              <button class="btn btn-gold btn-pill" style="padding:8px 18px;font-size:12px" onclick="showToast('Joining game... 3, 2, 1...')">Join Now</button>
+            </div>
+          </div>
+
+          <!-- Leaderboard -->
+          <div class="card" style="padding:16px;margin-bottom:14px">
+            <div class="hd5" style="color:var(--dk);margin-bottom:12px">🏆 Leaderboard</div>
+            <div class="lb-row"><div class="lb-n top">1</div><div class="lb-av" style="background:rgba(229,192,123,.18)">🏆</div><div class="lb-nm">Priya Mehta</div><div class="lb-pt">4,820</div><div>🥇</div></div>
+            <div class="lb-row"><div class="lb-n top">2</div><div class="lb-av" style="background:rgba(47,111,143,.12)">🌟</div><div class="lb-nm">Aryan Sharma</div><div class="lb-pt">4,480</div><div>🥈</div></div>
+            <div class="lb-row"><div class="lb-n top">3</div><div class="lb-av" style="background:rgba(255,152,0,.13)">🔥</div><div class="lb-nm">Fatima Khan</div><div class="lb-pt">4,210</div><div>🥉</div></div>
+            <div class="lb-row"><div class="lb-n">4</div><div class="lb-av" style="background:rgba(47,111,143,.08)">🙏</div><div class="lb-nm">Rajesh Gupta</div><div class="lb-pt">3,980</div></div>
+            <div class="lb-row" style="border:none"><div class="lb-n">5</div><div class="lb-av" style="background:rgba(156,39,176,.10)">⭐</div><div class="lb-nm">Sarah Johnson</div><div class="lb-pt">3,720</div></div>
+          </div>
+
+          <!-- Team Missions -->
+          <div class="gc">
+            <div class="gch"><div class="gci" style="background:rgba(47,111,143,.10)">🤝</div><div><div class="gct">Team Missions</div><div class="gcd">2–4 players · Collaborative challenges</div></div></div>
+            <div style="display:flex;gap:8px;padding:0 16px 14px">
+              <div style="flex:1;background:var(--cr);border-radius:10px;padding:10px;cursor:pointer" onclick="showToast('+500 XP earned! 🎉')"><div style="font-size:20px;margin-bottom:4px">🎪</div><div style="font-size:11px;font-weight:800;color:var(--dk)">Organize Festival</div><div style="font-size:10px;color:var(--md)">+500 XP</div></div>
+              <div style="flex:1;background:var(--cr);border-radius:10px;padding:10px;cursor:pointer" onclick="showToast('+350 XP earned! 🙏')"><div style="font-size:20px;margin-bottom:4px">🍛</div><div style="font-size:11px;font-weight:800;color:var(--dk)">Help in Langar</div><div style="font-size:10px;color:var(--md)">+350 XP</div></div>
+              <div style="flex:1;background:var(--cr);border-radius:10px;padding:10px;cursor:pointer" onclick="showToast('+250 XP earned! 🕯️')"><div style="font-size:20px;margin-bottom:4px">🕯️</div><div style="font-size:11px;font-weight:800;color:var(--dk)">Light Diyas</div><div style="font-size:10px;color:var(--md)">+250 XP</div></div>
+            </div>
+          </div>
+        </div>
+        <div style="height:80px"></div>
+        <div class="bnav">
+          <div class="bn-item" onclick="navTo('s-home','home')"><div class="bn-ico">🏠</div><div class="bn-lbl">Explore</div></div>
+          <div class="bn-item" onclick="navTo('s-rituals','rituals')"><div class="bn-ico">📖</div><div class="bn-lbl">Rituals</div></div>
+          <div class="bn-item" onclick="goTo('s-scan')"><div class="bn-fab">📷</div><div class="bn-lbl" style="margin-top:4px">Scan</div></div>
+          <div class="bn-item" onclick="navTo('s-calendar','calendar')"><div class="bn-ico">🗓️</div><div class="bn-lbl">Calendar</div></div>
+          <div class="bn-item on" onclick="navTo('s-profile','profile')"><div class="bn-ico">👤</div><div class="bn-lbl">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- ═══════ CALENDAR ═══════ -->
+      <div id="s-calendar" class="screen">
+        <div class="cal-hdr">
+          <div style="height:44px"></div>
+          <button class="back" onclick="goBack()">‹</button>
+          <div class="cal-t">🗓️ Festival Calendar</div>
+          <div class="cal-nav">
+            <button class="cal-nb" onclick="showToast('← September 2025')">‹</button>
+            <div class="cal-m">October 2025</div>
+            <button class="cal-nb" onclick="showToast('November 2025 →')">›</button>
+          </div>
+        </div>
+        <div style="padding:16px 20px 0">
+          <div class="cal-g">
+            <div class="cal-dh"><div class="cal-dl">S</div><div class="cal-dl">M</div><div class="cal-dl">T</div><div class="cal-dl">W</div><div class="cal-dl">T</div><div class="cal-dl">F</div><div class="cal-dl">S</div></div>
+            <div class="cal-cs">
+              <div class="cc om">28</div><div class="cc om">29</div><div class="cc om">30</div><div class="cc">1</div><div class="cc he fg" onclick="showToast('Navratri begins 🪔')">2</div><div class="cc">3</div><div class="cc he fo" onclick="showToast('Buddha Purnima 🕯️')">4</div>
+              <div class="cc he fg">5</div><div class="cc he fg">6</div><div class="cc he fg">7</div><div class="cc he fg">8</div><div class="cc he fg">9</div><div class="cc he fg">10</div><div class="cc he fg" onclick="showToast('Navratri Day 9 🌺')">11</div>
+              <div class="cc he fg">12</div><div class="cc he fg">13</div><div class="cc he fp" onclick="showToast('Good Friday ✝️')">14</div><div class="cc">15</div><div class="cc today">16</div><div class="cc">17</div><div class="cc he fgn" onclick="showToast('Eid al-Adha 🌙')">18</div>
+              <div class="cc">19</div><div class="cc he fo">20</div><div class="cc">21</div><div class="cc">22</div><div class="cc he fg" onclick="showToast('Diwali ✨ Festival of Lights!')">23</div><div class="cc">24</div><div class="cc">25</div>
+              <div class="cc">26</div><div class="cc">27</div><div class="cc">28</div><div class="cc">29</div><div class="cc">30</div><div class="cc he fgn">31</div><div class="cc om">1</div>
+            </div>
+          </div>
+          <div class="leg">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--g1)"></div>Hindu/Sikh</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#4CAF50"></div>Islamic</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#9C27B0"></div>Christian</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#FF9800"></div>Buddhist</div>
+          </div>
+        </div>
+        <div class="fest-list">
+          <div class="sec-title" style="margin-bottom:12px">Upcoming Festivals</div>
+          <div class="fi-item" onclick="showToast('Navratri reminder set! 🪔')">
+            <div class="fi-bar" style="background:var(--g1)"></div><div class="fi-ico">🪔</div>
+            <div class="f1"><div class="fi-name">Navratri</div><div class="fi-date">Oct 2 – Oct 11 · 9 Days · 🕉️ Hindu</div><div class="fi-rem">🔔 Set Reminder</div></div>
+          </div>
+          <div class="fi-item" onclick="showToast('Diwali reminder set! ✨')">
+            <div class="fi-bar" style="background:var(--g1)"></div><div class="fi-ico">✨</div>
+            <div class="f1"><div class="fi-name">Diwali</div><div class="fi-date">Oct 23 · Festival of Lights · 🕉️ Hindu</div><div class="fi-rem">✅ Reminder Set</div></div>
+          </div>
+          <div class="fi-item" onclick="showToast('Eid reminder set! 🌙')">
+            <div class="fi-bar" style="background:#4CAF50"></div><div class="fi-ico">🌙</div>
+            <div class="f1"><div class="fi-name">Eid al-Adha</div><div class="fi-date">Oct 18 · ☪️ Islamic</div><div class="fi-rem">🔔 Set Reminder</div></div>
+          </div>
+          <div class="fi-item" onclick="showToast('All Saints Day reminder set! ✝️')">
+            <div class="fi-bar" style="background:#9C27B0"></div><div class="fi-ico">✝️</div>
+            <div class="f1"><div class="fi-name">All Saints Day</div><div class="fi-date">Oct 31 – Nov 1 · ✝️ Christian</div><div class="fi-rem">🔔 Set Reminder</div></div>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+        <div class="bnav">
+          <div class="bn-item" onclick="navTo('s-home','home')"><div class="bn-ico">🏠</div><div class="bn-lbl">Explore</div></div>
+          <div class="bn-item" onclick="navTo('s-rituals','rituals')"><div class="bn-ico">📖</div><div class="bn-lbl">Rituals</div></div>
+          <div class="bn-item" onclick="goTo('s-scan')"><div class="bn-fab">📷</div><div class="bn-lbl" style="margin-top:4px">Scan</div></div>
+          <div class="bn-item on" onclick="navTo('s-calendar','calendar')"><div class="bn-ico">🗓️</div><div class="bn-lbl">Calendar</div><div class="bn-dot"></div></div>
+          <div class="bn-item" onclick="navTo('s-profile','profile')"><div class="bn-ico">👤</div><div class="bn-lbl">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- ═══════ PROFILE ═══════ -->
+      <div id="s-profile" class="screen">
+        <div class="pf-hdr">
+          <div class="pf-glow"></div>
+          <div style="height:44px"></div>
+          <div class="pf-av">AS</div>
+          <div class="pf-name">Aryan Sharma</div>
+          <div class="pf-sub">🕉️ Culture Explorer · Level 12 · Pune, India</div>
+        </div>
+        <div class="pf-stats">
+          <div class="text-c"><div class="st-v">47</div><div class="st-l">Places</div></div>
+          <div class="st-d"></div>
+          <div class="text-c"><div class="st-v">12</div><div class="st-l">Badges</div></div>
+          <div class="st-d"></div>
+          <div class="text-c"><div class="st-v">4,480</div><div class="st-l">XP</div></div>
+        </div>
+        <div class="prem-card" onclick="showToast('Premium benefits: AR, full guides, podcasts!')">
+          <div><div style="font-size:11px;color:rgba(43,43,43,.58)">Membership Status</div><div style="font-size:15px;font-weight:800;color:var(--dk)">✨ HarmonyMap Premium</div></div>
+          <div style="font-size:32px">👑</div>
+        </div>
+        <div style="padding:0 20px;margin-bottom:8px"><div class="sec-title">My Badges</div></div>
+        <div class="bdg-row">
+          <div class="bdg" onclick="showToast('Temple Walker unlocked! 🏛️')"><div class="bdg-ico">🏛️</div><div class="bdg-n">Temple Walker</div></div>
+          <div class="bdg" onclick="showToast('Ganga Seeker unlocked! 🌊')"><div class="bdg-ico">🌊</div><div class="bdg-n">Ganga Seeker</div></div>
+          <div class="bdg" onclick="showToast('Langar Server badge! ☬')"><div class="bdg-ico">☬</div><div class="bdg-n">Langar Server</div></div>
+          <div class="bdg" onclick="showToast('Podcast Fan badge! 🎧')"><div class="bdg-ico">🎧</div><div class="bdg-n">Podcast Fan</div></div>
+          <div class="bdg" onclick="showToast('Map Master badge! 🗺️')"><div class="bdg-ico">🗺️</div><div class="bdg-n">Map Master</div></div>
+        </div>
+        <div style="padding:0 20px 8px"><div class="sec-title">My Account</div></div>
+        <div style="padding:0 20px 30px">
+          <div class="m-item" onclick="showToast('Opening saved trips...')"><div class="m-ico">🗺️</div><div class="m-lbl">Saved Trips</div><div class="m-arr">3 saved ›</div></div>
+          <div class="m-item" onclick="goTo('s-podcasts')"><div class="m-ico">🎧</div><div class="m-lbl">My Podcasts</div><div class="m-arr">7 saved ›</div></div>
+          <div class="m-item" onclick="goTo('s-rituals')"><div class="m-ico">📖</div><div class="m-lbl">Rituals Library</div><div class="m-arr">›</div></div>
+          <div class="m-item" onclick="showToast('Travel packages loading...')"><div class="m-ico">✈️</div><div class="m-lbl">Travel Packages</div><div class="m-arr">›</div></div>
+          <div class="m-item" onclick="goTo('s-games')"><div class="m-ico">🎮</div><div class="m-lbl">My Games</div><div class="m-arr">Level 12 ›</div></div>
+          <div class="m-item" onclick="showToast('5 active reminders')"><div class="m-ico">🔔</div><div class="m-lbl">Festival Reminders</div><div class="m-arr">5 active ›</div></div>
+          <div class="m-item" onclick="showToast('Settings panel coming soon')"><div class="m-ico">⚙️</div><div class="m-lbl">Settings</div><div class="m-arr">›</div></div>
+          <div class="m-item" style="border:1.5px solid rgba(220,48,48,.10)" onclick="goTo('s-login')"><div class="m-ico" style="background:rgba(220,48,48,.07)">🚪</div><div class="m-lbl" style="color:#c0392b">Logout</div><div class="m-arr">›</div></div>
+        </div>
+        <div class="bnav">
+          <div class="bn-item" onclick="navTo('s-home','home')"><div class="bn-ico">🏠</div><div class="bn-lbl">Explore</div></div>
+          <div class="bn-item" onclick="navTo('s-rituals','rituals')"><div class="bn-ico">📖</div><div class="bn-lbl">Rituals</div></div>
+          <div class="bn-item" onclick="goTo('s-scan')"><div class="bn-fab">📷</div><div class="bn-lbl" style="margin-top:4px">Scan</div></div>
+          <div class="bn-item" onclick="navTo('s-calendar','calendar')"><div class="bn-ico">🗓️</div><div class="bn-lbl">Calendar</div></div>
+          <div class="bn-item on" onclick="navTo('s-profile','profile')"><div class="bn-ico">👤</div><div class="bn-lbl">Profile</div><div class="bn-dot"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══════ PODCASTS ═══════ -->
+      <div id="s-podcasts" class="screen">
+        <div class="pk-hdr">
+          <div class="pk-hdr-glow"></div>
+          <div class="pk-hdr-inner">
+            <div style="height:44px"></div>
+            <button class="back" onclick="goBack()">‹</button>
+            <div style="font-size:11px;font-weight:800;color:var(--g1);letter-spacing:2px;text-transform:uppercase;position:relative;z-index:2">HarmonyMap</div>
+            <div class="pk-t">🎧 Spiritual Talks</div>
+            <div class="np-banner">
+              <div class="np-th">🪔</div>
+              <div class="np-info"><div class="np-ti">The Meaning of Aarti</div><div class="np-su">Ep 7 · Spiritual Series · 18 min</div></div>
+              <div class="wvf"><div class="wvb"></div><div class="wvb"></div><div class="wvb"></div><div class="wvb"></div><div class="wvb"></div></div>
+              <div class="np-ctrls">
+                <button class="np-btn np-skip" onclick="showToast('⏮ Previous track')">⏮</button>
+                <button class="np-btn np-play" onclick="showToast('▶ Now playing...')"><span style="font-size:12px">▶</span></button>
+                <button class="np-btn np-skip" onclick="showToast('⏭ Next track')">⏭</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pk-cats">
+          <div class="pk-cat on" onclick="setPkCat(this)">All</div>
+          <div class="pk-cat" onclick="setPkCat(this)">🔮 Spiritual</div>
+          <div class="pk-cat" onclick="setPkCat(this)">🙏 Rituals</div>
+          <div class="pk-cat" onclick="setPkCat(this)">🌍 Culture</div>
+          <div class="pk-cat" onclick="setPkCat(this)">📖 Stories</div>
+          <div class="pk-cat" onclick="setPkCat(this)">🧘 Meditation</div>
+        </div>
+
+        <!-- Featured -->
+        <div style="margin:14px 20px 0;border-radius:var(--r3);overflow:hidden;height:175px;position:relative;cursor:pointer" onclick="showToast('▶ Playing: Spiritual Journeys in India')">
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,#1A4F6E,#0e2a3d);display:flex;align-items:center;justify-content:center;font-size:80px;opacity:.9">🏔️</div>
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,38,.2) 0%,rgba(14,26,38,.85) 100%)"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:16px">
+            <div style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--g1);margin-bottom:5px">✨ Featured Episode</div>
+            <div class="hd4 it" style="color:#fff;margin-bottom:6px">Spiritual Journeys in India</div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:11px;color:rgba(255,255,255,.58)">Ep 12 · 42 min · 🕉️ Culture</div>
+              <div style="width:40px;height:40px;border-radius:50%;background:var(--gg);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-g)"><div style="width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:12px solid #2B2B2B;margin-left:2px"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div style="padding:12px 20px 0">
+          <div style="height:4px;background:rgba(47,111,143,.14);border-radius:2px;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:38%;background:var(--gg-h);border-radius:2px"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:var(--lt)"><span>6:54</span><span>18:20</span></div>
+        </div>
+
+        <!-- Episode list -->
+        <div style="padding:16px 20px">
+          <div class="sec-hd" style="padding:0;margin-bottom:14px"><span class="sec-title">All Episodes</span><span class="see-all" onclick="showToast('Sorting episodes...')">Sort ↕</span></div>
+
+          <div class="pk-ep playing" onclick="showToast('▶ Now playing: The Meaning of Aarti')">
+            <div class="ep-th" style="background:linear-gradient(135deg,#3d1a5e,#5c2d91)">🪔</div>
+            <div class="f1"><div class="ep-ti">The Meaning of Aarti</div><div class="ep-me">Ep 7 · Spiritual Series</div><div style="display:flex;gap:5px"><span class="tag">🔮 Spiritual</span><span class="tag tag-gold">▶ Playing</span></div></div>
+            <div class="ep-ri"><div class="ep-dur">18 min</div><button class="ep-pb ps"><div class="pb-bars"><div class="pb-bar"></div><div class="pb-bar"></div></div></button></div>
+          </div>
+          <div class="pk-ep" onclick="showToast('▶ Now playing: Understanding Temple Rituals')">
+            <div class="ep-th" style="background:linear-gradient(135deg,#1A4F6E,#2F6F8F)">🛕</div>
+            <div class="f1"><div class="ep-ti">Understanding Temple Rituals</div><div class="ep-me">Ep 1 · Rituals Deep Dive</div><div style="display:flex;gap:5px"><span class="tag">🙏 Rituals</span></div></div>
+            <div class="ep-ri"><div class="ep-dur">24 min</div><button class="ep-pb"><div class="tri"></div></button></div>
+          </div>
+          <div class="pk-ep" onclick="showToast('▶ Now playing: Voices from the Mosque')">
+            <div class="ep-th" style="background:linear-gradient(135deg,#1a3d1a,#2e6b2e)">🕌</div>
+            <div class="f1"><div class="ep-ti">Voices from the Mosque</div><div class="ep-me">Ep 4 · Islamic Talks</div><div style="display:flex;gap:5px"><span class="tag">🌍 Culture</span></div></div>
+            <div class="ep-ri"><div class="ep-dur">31 min</div><button class="ep-pb"><div class="tri"></div></button></div>
+          </div>
+          <div class="pk-ep" onclick="showToast('Premium required for this episode')">
+            <div class="ep-th" style="background:linear-gradient(135deg,#3d2800,#7a5000)">🏔️</div>
+            <div class="f1"><div class="ep-ti">Spiritual Journeys in India</div><div class="ep-me">Ep 12 · Travel Stories</div><div style="display:flex;gap:5px"><span class="tag">📖 Stories</span><span class="tag tag-gold">✨ Premium</span></div></div>
+            <div class="ep-ri"><div class="ep-dur">42 min</div><button class="ep-pb"><div class="tri"></div></button></div>
+          </div>
+          <div class="pk-ep" onclick="showToast('▶ Playing: The Path of Mindfulness')">
+            <div class="ep-th" style="background:linear-gradient(135deg,#1a1a3d,#2d2d7a)">☸️</div>
+            <div class="f1"><div class="ep-ti">The Path of Mindfulness</div><div class="ep-me">Ep 3 · Buddhist Teachings</div><div style="display:flex;gap:5px"><span class="tag">🧘 Meditation</span></div></div>
+            <div class="ep-ri"><div class="ep-dur">35 min</div><button class="ep-pb"><div class="tri"></div></button></div>
+          </div>
+        </div>
+
+        <!-- Mini player -->
+        <div class="mini-pl">
+          <div class="mp-th">🪔</div>
+          <div class="mp-inf"><div class="mp-ti">The Meaning of Aarti</div><div class="mp-su">Ep 7 · 6:54 / 18:20</div><div class="mp-prog"><div class="mp-pf"></div></div></div>
+          <div class="mp-wvf"><div class="mp-wvb"></div><div class="mp-wvb"></div><div class="mp-wvb"></div><div class="mp-wvb"></div></div>
+          <button class="mp-play" onclick="showToast('▶ Now playing...')"><div style="width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:9px solid #2B2B2B;margin-left:1px"></div></button>
+          <div style="font-size:16px;color:rgba(255,255,255,.4);cursor:pointer;margin-left:4px" onclick="showToast('Player closed')">✕</div>
+        </div>
+
+        <div style="height:80px"></div>
+        <div class="bnav">
+          <div class="bn-item" onclick="navTo('s-home','home')"><div class="bn-ico">🏠</div><div class="bn-lbl">Explore</div></div>
+          <div class="bn-item" onclick="navTo('s-rituals','rituals')"><div class="bn-ico">📖</div><div class="bn-lbl">Rituals</div></div>
+          <div class="bn-item" onclick="goTo('s-scan')"><div class="bn-fab">📷</div><div class="bn-lbl" style="margin-top:4px">Scan</div></div>
+          <div class="bn-item" onclick="navTo('s-calendar','calendar')"><div class="bn-ico">🗓️</div><div class="bn-lbl">Calendar</div></div>
+          <div class="bn-item" onclick="navTo('s-profile','profile')"><div class="bn-ico">👤</div><div class="bn-lbl">Profile</div></div>
+        </div>
+      </div>
+
+    </div><!-- /phone -->
+  </div><!-- /outer -->
+
+  <!-- Flow hint -->
+  <div style="margin-top:16px;text-align:center;color:rgba(255,255,255,.3);font-size:11px;letter-spacing:.6px">
+    Splash → Login → Home → Map / Rituals / AR Scan / Podcasts / Games / Calendar / Profile
+  </div>
+</div>
+
+<script>
+/* ── NAVIGATION STATE ── */
+let history = [];
+let current = 's-splash';
+
+function goTo(id) {
+  if (id === current) return;
+  const prev = document.getElementById(current);
+  const next = document.getElementById(id);
+  if (!next) return;
+
+  prev.classList.remove('active');
+  prev.classList.add('prev');
+  next.style.transform = 'translateX(100%)';
+  next.classList.add('active');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      next.style.transform = '';
+    });
+  });
+
+  // Remove prev class after transition
+  setTimeout(() => { prev.classList.remove('prev'); }, 360);
+
+  history.push(current);
+  current = id;
+  // Scroll to top
+  setTimeout(() => { next.scrollTop = 0; }, 50);
+}
+
+function goBack() {
+  if (history.length === 0) return;
+  const prev = history.pop();
+  const curr = document.getElementById(current);
+  const prevEl = document.getElementById(prev);
+  if (!prevEl) return;
+
+  curr.classList.remove('active');
+  prevEl.classList.remove('prev');
+  prevEl.classList.add('active');
+  // Slide current out to right
+  curr.style.transform = 'translateX(100%)';
+  setTimeout(() => { curr.style.transform = ''; }, 360);
+
+  current = prev;
+}
+
+function navTo(id, tab) {
+  // Clear history when using bottom nav
+  history = [];
+  goTo(id);
+}
+
+/* ── LOGIN ── */
+function doLogin() {
+  const em = document.getElementById('lg-email');
+  const pw = document.getElementById('lg-pass');
+  if (em && em.value === '' && pw && pw.value === '') {
+    showToast('Enter any email & password to continue');
+    return;
+  }
+  showToast('Welcome back, Aryan! 🙏');
+  setTimeout(() => goTo('s-home'), 600);
+}
+
+/* ── PLACE DETAIL ── */
+function openPlace(name, ico, loc) {
+  document.getElementById('pd-name').textContent = name;
+  document.getElementById('pd-ico').textContent = ico;
+  document.getElementById('pd-loc').textContent = '📍 ' + loc;
+  // Reset to overview tab
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
+  document.getElementById('tp-overview').classList.add('on');
+  document.querySelectorAll('.tb')[0].classList.add('on');
+  goTo('s-place');
+}
+
+/* ── TABS ── */
+function switchTab(btn, pane) {
+  btn.closest('.tab-bar').querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const parent = btn.closest('.screen');
+  parent.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('on'));
+  document.getElementById(pane).classList.add('on');
+}
+
+/* ── CULTURE CHIPS ── */
+function setCult(el) {
+  document.querySelectorAll('.cult-chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  showToast(el.textContent.trim() + ' culture selected');
+}
+
+/* ── MAP FILTER ── */
+function setFilter(el) {
+  document.querySelectorAll('.fc').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  showToast(el.textContent.trim() + ' filter active');
+}
+
+/* ── PODCAST CATS ── */
+function setPkCat(el) {
+  document.querySelectorAll('.pk-cat').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  showToast(el.textContent.trim() + ' episodes loaded');
+}
+
+/* ── QUIZ ── */
+function answerQuiz(el, correct) {
+  const opts = document.querySelectorAll('.qo');
+  opts.forEach(o => { o.style.pointerEvents = 'none'; });
+  if (correct) {
+    el.classList.add('correct');
+    showToast('Correct! +150 XP 🎉');
+  } else {
+    el.style.background = 'rgba(220,50,50,.12)';
+    el.style.borderColor = 'rgba(220,50,50,.3)';
+    el.style.color = '#c0392b';
+    // Show correct
+    opts.forEach(o => { if (o.classList.contains('correct')) { o.style.background = 'var(--bg)'; o.style.color = '#fff'; } });
+    showToast('Wrong answer. Try again tomorrow!');
+  }
+  setTimeout(() => { opts.forEach(o => { o.style.pointerEvents = ''; }); }, 2000);
+}
+
+/* ── AR SCAN SIMULATE ── */
+function simulateScan() {
+  showToast('Scanning... 📷');
+  setTimeout(() => {
+    document.getElementById('scan-result').style.display = 'block';
+  }, 1800);
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ── AUTO ADVANCE SPLASH ── */
+setTimeout(() => {
+  if (current === 's-splash') goTo('s-login');
+}, 3200);
+</script>
+</body>
+</html>
